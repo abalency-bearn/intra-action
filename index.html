@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Silent History — Instrument Reference</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#1a1a1a; color:#ccc; font-family: Arial, Helvetica, sans-serif; font-size:13px;
+  overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+
+.site-header {
+  padding: 20px 32px 0;
+  border-bottom: 1px solid #333;
+  flex-shrink: 0; background: #1a1a1a;
+}
+.site-header h1 {
+  font-size: 20px; font-weight: 600; color: #fff;
+  letter-spacing: 0.02em; margin-bottom: 4px;
+}
+.site-header p {
+  font-size: 12px; color: #777; margin-bottom: 12px; line-height: 1.4;
+}
+.tab-bar { display: flex; gap: 0; }
+.tab-btn {
+  background: none; border: none; border-bottom: 2px solid transparent;
+  color: #666; font-size: 12px; font-weight: 500; padding: 10px 18px;
+  cursor: pointer; font-family: Arial, sans-serif; transition: all 0.15s;
+}
+.tab-btn:hover { color: var(--row-accent, #aaa); }
+.tab-btn.active { color: #fff; border-bottom-color: #fff; }
+.tab-content { display: none; flex: 1; overflow: auto; }
+.tab-content.active { display: block; }
+
+.export-btn {
+  position: fixed; top: 16px; right: 24px; z-index: 100;
+  background: #222; border: 1px solid #444; border-radius: 5px;
+  color: #999; font-size: 11px; padding: 5px 12px; cursor: pointer;
+  font-family: Arial, sans-serif; transition: all 0.15s;
+}
+.export-btn:hover { background: #333; color: #fff; border-color: #666; }
+
+/* ── Tables ── */
+.table-wrap { padding: 20px 24px 40px; }
+table {
+  border-collapse: separate; border-spacing: 0 6px;
+  width: 100%;
+  font-size: 12px; line-height: 1.55; font-family: Arial, sans-serif;
+}
+th {
+  background: #2a2a2a; color: #bbb; font-weight: 600;
+  text-align: left; padding: 10px 14px;
+  font-size: 11px; vertical-align: bottom;
+  font-family: Arial, sans-serif;
+  border-bottom: 2px solid #444;
+  position: sticky; top: 0; z-index: 10;
+}
+th:first-child { border-top-left-radius: 4px; }
+th:last-child { border-top-right-radius: 4px; }
+tbody tr td {
+  padding: 10px 14px;
+  vertical-align: top; color: var(--row-accent, #aaa);
+  max-width: 300px;
+  background: #1e1e1e;
+  border-top: 1px solid var(--row-accent, #333);
+  border-bottom: 1px solid var(--row-accent, #333);
+  font-family: Arial, sans-serif;
+}
+tbody tr td:first-child {
+  border-left: 3px solid var(--row-accent, #333);
+  border-top-left-radius: 4px;
+  border-bottom-left-radius: 4px;
+}
+tbody tr td:last-child {
+  border-right: 1px solid var(--row-accent, #333);
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+td.row-label {
+  font-weight: 600; color: var(--row-accent, #ccc);
+  padding-left: 11px;
+}
+tbody tr:hover td {
+  background: #242424; color: var(--row-accent, #ddd);
+  border-color: var(--row-accent, #555);
+}
+tbody tr:hover td.row-label { color: var(--row-accent, #fff); }
+tr.section-row td {
+  background: #1a1a1a !important; color: #999; font-weight: 600;
+  font-size: 11px; letter-spacing: 0.03em;
+  padding: 14px 14px 8px;
+  border: none !important; border-left: 3px solid #555 !important;
+  border-radius: 0 !important;
+}
+
+#tuning-map-root > div {
+  background: transparent !important; min-height: auto !important;
+}
+
+@media print {
+  .export-btn, .tab-bar { display: none !important; }
+  .tab-content { display: block !important; page-break-before: always; overflow: visible !important; }
+  body { background: #fff !important; color: #222 !important; overflow: visible !important; height: auto !important; }
+  th { position: static !important; background: #e8e8e8 !important; color: #333 !important; border-color: #ccc !important; }
+  tbody tr td { background: #fff !important; color: #444 !important; }
+  td.row-label { color: #222 !important; }
+  .site-header { border-color: #ccc !important; }
+  .site-header h1 { color: #000 !important; }
+}
+</style>
+</head>
+<body>
+<button class="export-btn" onclick="window.print()">Export PDF</button>
+
+<div class="site-header">
+  <h1>Silent History / Intra-Action — Instrument Reference</h1>
+  <p>Guitar and its Mexican colonial descendants: tunings, techniques, timbres, and processing strategies</p>
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="tab-diagram">Tuning Diagram</button>
+    <button class="tab-btn" data-tab="tab-comparison">Instrument Comparison</button>
+    <button class="tab-btn" data-tab="tab-jarana">Jarana Tuning Systems</button>
+    <button class="tab-btn" data-tab="tab-experiments">Processing Experiments</button>
+  </div>
+</div>
+
+<div class="tab-content active" id="tab-diagram">
+  <div id="tuning-map-root"></div>
+</div>
+<div class="tab-content" id="tab-comparison">
+  <div class="table-wrap"><table>
+<thead><tr><th>Instrument</th><th>Tradition</th><th>Strings / Courses</th><th>Standard Tuning<br>(letter names)</th><th>Tuning Character</th><th>Reference Pitch<br>/ Tuning Standard</th><th>Key Techniques</th><th>Timbre Descriptors</th><th>Difference from Guitar<br>(what changes)</th><th>Processing Ideas<br>(guitar → this instrument)</th><th>Notes</th></tr></thead>
+<tbody>
+<tr style="--row-accent:#888888"><td class="row-label">Classical Guitar<br>(REFERENCE)</td><td>Western concert</td><td>6 single strings<br>nylon (3) + wound (3)</td><td>E A D G B E</td><td>Standard ascending<br>(all fourths + one third)</td><td>A=440Hz (concert pitch).<br>ISO 16 standard.<br>Fixed — this is the<br>reference instrument.</td><td>Fingerpicking (p-i-m-a), rest stroke, free stroke, arpeggios, tremolo (a-m-i), harmonics, bar chords, vibrato</td><td>Warm, round, sustained, mellow lows, clear highs, nylon softness</td><td>— THIS IS THE REFERENCE —</td><td>— THIS IS THE SOURCE —<br>All transformations start here</td><td>Submarine pickup gives 6 independent channels. This is the instrument on stage being transformed.</td></tr>
+<tr style="--row-accent:#D4A574"><td class="row-label">Flamenco Guitar</td><td>Flamenco<br>(Andalusian/Spanish)</td><td>6 single strings<br>nylon (3) + wound (3)</td><td>E A D G B E<br>(standard)<br>Also: D A D G B E<br>(open D / 'rondeña')</td><td>Same as guitar.<br>Scordatura common<br>for specific palos</td><td>A=440Hz.<br>Same concert standard<br>as classical guitar.</td><td>Rasgueado (fan strumming), alzapúa (thumb technique), picado (fast single notes), tremolo (p-a-m-i — 4 notes not 3), golpe (tap on soundboard), legato (hammer-on/pull-off), cejilla use</td><td>Bright, percussive, snappy, dry attack, less sustain than classical, punchy, aggressive</td><td>Same tuning but: lower action, thinner body (cypress back/sides), tap plate (golpeador), brighter attack, less sustain, more percussive character</td><td>• Reduce sustain (gate/compressor)<br>• Boost high-mid attack transients<br>• Add golpe samples (body percussion layer)<br>• Tremolo effect (4-note pattern, faster than classical)<br>• Rasgueado: rapid strummed chord bursts<br>• Alzapúa: rhythmic thumb alternation on bass strings</td><td>Flamenco techniques are directly transferable to classical guitar body. Key bridge: same tuning, different attack philosophy. Golpe = percussive dimension.</td></tr>
+<tr style="--row-accent:#4A90D9"><td class="row-label">Guitarrón Mexicano</td><td>Mariachi</td><td>6 single strings<br>nylon (3) + wound metal (3)<br>Fretless</td><td>A D G C E A<br>(non-sequential!)</td><td>NON-SEQUENTIAL pitch<br>order enables octave<br>doubling technique</td><td>A=440Hz in modern<br>mariachi (must match<br>trumpets & violins).<br>Historically more fluid<br>before radio/film era.</td><td>Octave doubling (thumb + finger pluck two strings simultaneously), walking bass lines, arpeggio figures, thumb fretting on bass strings, strong right-hand plucking</td><td>Deep, booming, resonant, punchy attack, percussive bass, warm but powerful</td><td>Octave+ lower. Fretless. Non-sequential tuning. Octave doubling technique. Much heavier strings. Enormous body. Bass instrument with percussive attack.</td><td>• Pitch-shift DOWN one octave+<br>• Remove fret buzz / add fretless glissando<br>• Octave doubling effect (parallel octave on each note)<br>• Heavy low-pass filtering<br>• Increase attack transient + body resonance<br>• Add sub-bass warmth<br>• Walking bass pattern generator?</td><td>Julián Carrillo added frets for microtonal music (eighths of a tone) — scored as 'octavina' in Preludio a Colón (1922). Connect to microtonal research thread.</td></tr>
+<tr style="--row-accent:#26C6DA"><td class="row-label">Vihuela Mexicana</td><td>Mariachi</td><td>5 single nylon strings<br>(re-entrant)</td><td>A D G B E<br>(same notes as guitar<br>strings 5-1, but<br>A, D, G up one octave)</td><td>RE-ENTRANT tuning.<br>Same pitch names as<br>guitar but revoiced.<br>No low register.</td><td>A=440Hz in modern<br>mariachi. Tuned to<br>match guitarrón and<br>trumpets in ensemble.</td><td>Rasgueado strumming (fingernails), mánico patterns (rhythmic strumming patterns), finger picks (púa) on index, chordal only — no melodic lines</td><td>Bright, sharp attack, crisp, between ukulele and nylon guitar, shimmering, high-pitched, percussive strum</td><td>5 strings not 6. Re-entrant tuning (no bass). Convex back (deeper body). Exclusively strummed, never fingerpicked melodically. Higher register. Sharper attack.</td><td>• Pitch-shift strings 5, 4, 3 UP one octave<br>• Remove 6th string / silence it<br>• Re-entrant tuning effect (scramble pitch order)<br>• Brighten attack (transient shaper)<br>• Reduce sustain sharply<br>• Rapid strummed chord texture (granular?)<br>• EQ: cut lows aggressively, boost high-mids</td><td>The convex back creates a distinctive resonance. Only strummed — imposing this on guitar means disabling fingerpicking, forcing rasgueado-only mode.</td></tr>
+<tr style="--row-accent:#D4A04A"><td class="row-label">Bajo Sexto</td><td>Norteño / Conjunto<br>/ Tex-Mex</td><td>12 strings in 6<br>double courses<br>(lower 3: octave pairs<br>upper 3: unison pairs)</td><td>E A D G C F<br>(all fourths, one octave<br>below standard guitar)</td><td>ALL FOURTHS tuning<br>(no major third interval).<br>Octave below guitar.<br>12-string chorus effect.</td><td>A=440Hz. Must match<br>accordion (fixed pitch<br>instrument) in<br>norteño/conjunto.</td><td>Strumming with pick or fingers, bass-line walks, melodic lines on upper courses, simultaneous bass + rhythm, strong downstrokes</td><td>Rich, full-bodied, deep resonance, 12-string shimmer/chorus, powerful bass, metallic brightness on upper strings</td><td>Octave lower. 12 strings. All-fourths tuning (no 3rd between G-B). Double courses create chorus/shimmer. Deeper body. Steel strings. Much larger instrument.</td><td>• Pitch-shift DOWN one octave<br>• Chorus/doubling effect (simulating double courses)<br>• Retune to all-fourths (eliminate the major 3rd)<br>• Add metallic/steel string brightness<br>• 12-string shimmer via short delay + detune<br>• Increase body resonance<br>• Heavy low-end presence</td><td>Steel strings = completely different timbral character from nylon guitar. The all-fourths tuning is compositionally interesting — uniform interval structure.</td></tr>
+<tr style="--row-accent:#4CAF50"><td class="row-label">Jarana Jarocha<br>(primera size)</td><td>Son Jarocho</td><td>8 strings in 5 courses<br>(2 single outer +<br>3 double inner)<br>Also: 4 double courses</td><td>G C E A G<br>(5 courses)<br>or GG CC EE AA<br>(4 double courses)</td><td>RE-ENTRANT.<br>Multiple tuning systems<br>(por variación, chinalteco<br>menor, etc.)</td><td>VARIABLE. Modern:<br>G=196Hz (≈A=440).<br>Afinaciones antiguas<br>accept any bordón pitch.<br>Término (string tension)<br>matters more than Hz.<br>Measured: A=448Hz<br>(Nacho Bustamante).</td><td>Rasgueado (vigorous continuous strum), golpe (body percussion while strumming), palm muting, sesquialtera rhythm (6/8 + 3/4), fingernail strumming</td><td>Fierce, bright, rhythmic, percussive, sharp, lively, driving pulse</td><td>Smaller body. Re-entrant tuning. Multiple tuning systems. Double courses = chorus. Exclusively strummed (rasgueado). Golpe integral to playing. Carved from single block of wood.</td><td>• Double-course chorus effect (short delay + slight detune)<br>• Aggressive transient shaping (sharp attacks)<br>• Body percussion layer (golpe samples)<br>• Re-entrant tuning (pitch scramble)<br>• Sesquialtera rhythm: polymetric tremolo (6/8 vs 3/4)<br>• Reduce body size resonance (HPF + resonant peak higher)<br>• Multiple scordatura options = tuning morphs</td><td>Multiple traditional tunings per song = the guitar could shift tuning depending on which 'son' is being evoked. Each scordatura is a different world.</td></tr>
+<tr style="--row-accent:#2E7D32"><td class="row-label">Requinto Jarocho<br>(Guitarra de Son)</td><td>Son Jarocho</td><td>4 single nylon strings<br>(sometimes 5)</td><td>C D G C (most common)<br>Also: G A D G<br>Also: A D G C</td><td>Fourths + second<br>(C-D is a major 2nd,<br>not a 4th).<br>Thick nylon, low tension.</td><td>VARIABLE. Follows<br>the violin or guitarra<br>de son, which sets<br>pitch and key.</td><td>Plucked with long cow-horn pick (espiga), rapid single-note melodies, percussive downward picking, melodic improvisations over jarana rhythm, punteado</td><td>Thick, warm, woody, dark, slightly buzzy, round attack from horn pick, melodic voice cutting through ensemble</td><td>Only 4 strings. Very thick nylon. Tuned with 2nd interval (C-D). Played with external pick (espiga/cow horn). Smaller body but thick, low sound. Melodic not chordal.</td><td>• Reduce to 4 active strings (mute/silence 2)<br>• Retune to include major 2nd interval (C-D)<br>• Thicken string tone (lower harmonics, more fundamental)<br>• Simulate horn-pick attack (specific transient shape)<br>• Melodic mode: disable strumming, enable single-note lines<br>• Add slight buzz/rattle to tone<br>• Darker EQ (roll off highs)</td><td>The espiga pick creates a very specific attack character — percussive downstroke. The C-D-G-C tuning with its 2nd is very distinctive harmonically.</td></tr>
+<tr style="--row-accent:#FFB300"><td class="row-label">Arpa Jarocha</td><td>Son Jarocho</td><td>32-36 nylon strings<br>(single course)</td><td>Diatonic<br>(typically G major<br>or C major)<br>No sharps/flats</td><td>DIATONIC ONLY.<br>No chromatic notes.<br>No pedals.<br>Key changes require<br>retuning.</td><td>VARIABLE. Overall<br>pitch level is flexible<br>like other son jarocho<br>instruments.</td><td>Standing position, both hands (right = melody, left = bass), rapid arpeggios, glissandi, trino (trill), bass ostinato patterns, cross-hand playing, virtuosic speed</td><td>Bright, crystalline, driving, intense, shimmering arpeggios, resonant bass, bell-like upper register</td><td>Completely different instrument. Diatonic only (no chromatic). 32-36 strings. No frets. Played standing. Arpeggiated/cascading by nature. Two-hand independence. Church origin → resistance site.</td><td>• ARPEGGIATOR effect per string (cascading patterns)<br>• Diatonic quantize (remove chromatic notes)<br>• Glissando effect (pitch sweep across strings)<br>• Shimmer reverb (bell-like resonance)<br>• Rapid delay cascades (simulating multi-string arpeggios)<br>• Split processing: bass ostinato on low strings, crystalline arpeggios on high<br>• Remove sustain damping (let strings ring and blend)</td><td>Journey from church instrument (colonial evangelical tool) to communal fandango (resistance site). The arpeggiator idea = strongest direct processing translation.</td></tr>
+<tr style="--row-accent:#CE93D8"><td class="row-label">Huapanguera<br>(Guitarra Quinta)</td><td>Son Huasteco</td><td>8 nylon strings in<br>5 courses<br>(3 double + 2 single)</td><td>GG DD GG B E<br>(courses 3-5 doubled,<br>1-2 single)</td><td>Re-entrant element:<br>G appears at 3 octaves.<br>Similar to guitar but<br>with doubled courses.</td><td>VARIABLE. In son<br>huasteco, the violin<br>sets the pitch —<br>huapanguera follows.<br>No fixed standard.</td><td>Rhythmic strumming (rasgueo), pespunteo (melodic fingerpicking, 'backstitch' technique), bass-line function, strummed chords + melodic interjections</td><td>Deep, resonant, warm, boomy, large-body warmth, bass-heavy, woody, rich low-mids</td><td>8 strings / 5 courses. Larger, deeper body. Shorter neck (8-10 frets). Double courses on low strings. G-D-G-B-E tuning with repeated G. More bass-oriented. Strummed rhythmically.</td><td>• Double-course chorus on low strings<br>• Boost body resonance (larger virtual body)<br>• Shorten available fret range (mute above fret 10?)<br>• Pespunteo: alternating strum + melodic picking<br>• Retune to G-D-G-B-E (move low E up to G)<br>• Enhance low-mid warmth<br>• Increase string mass (lower harmonics, slower attack)</td><td>Pespunteo ('backstitch') technique = fascinating: melodic fingerpicking interspersed with strumming. Could create a processing mode that alternates between two states.</td></tr>
+<tr style="--row-accent:#388E3C"><td class="row-label">Leona</td><td>Son Jarocho</td><td>4 nylon strings<br>(single course)<br>Fretted (few frets)</td><td>Variable, often<br>tuned in C (Do)<br>or matching jarana<br>tuning down an octave</td><td>Not standardised.<br>Tuned to complement<br>jarana and requinto.<br>Bass voice of family.</td><td>VARIABLE. Follows<br>ensemble pitch.<br>Tuned to complement<br>jarana and requinto.</td><td>Plucked with fingers or pick, bass-line patterns, rhythmic strumming, both melodic plucking and chordal strumming</td><td>Deep, warm, resonant, dark, woody, rich bass, rounder than guitarrón</td><td>Only 4 strings. Bass register. Larger body (bass version of jarana). Carved from single wood block. Less standardised tuning. Fewer frets. Nylon bass strings.</td><td>• Pitch-shift DOWN (bass register)<br>• Reduce to 4 active strings<br>• Increase warmth (low-mid boost)<br>• Darken tone (roll off upper harmonics)<br>• Add wooden body resonance<br>• Slow attack slightly<br>• Bass-line pattern emphasis</td><td>The león/vozarrona is even bigger/lower. Least documented of the family — tuning information is scarce. Good candidate for custom sample recording.</td></tr>
+</tbody></table></div>
+</div>
+<div class="tab-content" id="tab-jarana">
+  <div style="margin:20px 24px 0; padding:14px 18px; background:rgba(76,175,80,0.08); border:1px solid rgba(76,175,80,0.25); border-left:3px solid #4CAF50; border-radius:6px; font-size:12px; line-height:1.65; color:#ccc;">
+    <div style="color:#4CAF50; font-weight:700; font-size:11px; letter-spacing:0.04em; margin-bottom:8px;">TUNING PRINCIPLES IN SON JAROCHO</div>
+    <div style="margin-bottom:8px;"><span style="color:#4CAF50; font-weight:600;">El bordón:</span> the 5th degree of whichever scale musicians play the son in. Because it's very present across the tunings and chords being played, it becomes a drone which persists throughout the music, making it easy for other musicians to tune to.</div>
+    <div style="margin-bottom:8px;"><span style="color:#4CAF50; font-weight:600;">Término:</span> the actual Hz tuning is totally dependent on the tension of the strings: the timbre and character of the sound are more important than sticking to a standard tuning. The ideal tension of the string to create the wanted timbre is called <em>término</em>: Tim Argüello defines término as a parameter "determined by a merely tactile element" — the right string tension, independent of materials. Sonero Elías Meléndez described it as "neither too high nor too loose." A jarana with very loose strings "won't have voice" (no tendrá voz); one with very tight strings could "peel the fingers" (pelar los dedos), be "stiff," or "force" the instrument.</div>
+    <div style="margin-bottom:8px;"><span style="color:#4CAF50; font-weight:600;">Roughness as value:</span> the significance of timbre and character is also exemplified in tunings like chinalteco menor — clusters create roughness and buzz because roughness is valued as a sonic characteristic. Or the bandola tuning: the drone creates sympathetic resonance, generating a very particular sound.</div>
+    <div><span style="color:#4CAF50; font-weight:600;">Tuning leadership:</span> generally the violin or the guitarra de son would be in charge of deciding the tuning pitch and the tonality in which the sones are to be played, as well as proposing any changes in tonality. The string instruments follow.</div>
+  </div>
+  <div class="table-wrap"><table>
+<thead><tr><th>Tuning Name<br>(afinación)</th><th>Also Called</th><th>Absolute Pitches<br>(example in C/G major)</th><th>Relative Pitches<br>(scale degrees)</th><th>Interval Structure<br>(between strings)</th><th>Tonality / Mode</th><th>Chromatic Fingering<br>Options</th><th>Roughness Character</th><th>Musical / Social Use</th><th>Processing Potential<br>(for Silent History)</th></tr></thead>
+<tbody>
+<tr style="--row-accent:#42A5F5"><td class="row-label">Por dos<br>/ Por menor</td><td>Afinación de primera<br>(Baqueiro, 1942)</td><td>G  C  E  A  F<br>(in F major)<br>or<br>E  A  C#  F#  D<br>(in D major)</td><td>5  1  3  6  4<br>(1st string is now<br>the 4th degree,<br>not the 5th)</td><td>P4 up – M3 up –<br>P4 up – m3 down<br>(1st string drops a tone<br>from por mayor)</td><td>Major (tonos naturales).<br>BUT also allows<br>minor (tonos robados)<br>and variación obligado.</td><td>YES — three options:<br>1. Tonos naturales (major)<br>2. Tonos robados (relative minor)<br>3. Variación obligado (IV becomes new I)<br>All without retuning!</td><td>More rough than por mayor.<br>Subdominant chords contain<br>clustered 2nds.<br>'Harder' sound.</td><td>The second most common tuning. Considered the 'old' standard before por mayor dominated. Allows THREE tonalities from one tuning without scordatura — the richest harmonic vocabulary of any single tuning.</td><td>KEY TUNING: Drop 1st string by a tone from por mayor. This single string change opens up three tonal worlds. Could map to three distinct processing states activated by the same physical change. The 'tonos robados' (stolen tones) concept = taking material from one mode into another.</td></tr>
+<tr style="--row-accent:#AB47BC"><td class="row-label">Por variación<br>(variado)</td><td></td><td>A  D  G  B  G<br>(in C major)</td><td>5  1  4  6  5<br>(3rd string rises to<br>4th degree)</td><td>P4 up – P4 up –<br>M3 up – m3 down</td><td>Major only.<br>One exclusive set<br>of fingerings.<br>No chromatic options.</td><td>None.<br>Exclusive fingerings<br>for this tuning only.</td><td>Smooth on tonic and<br>dominant. Rough on<br>subdominant (used as<br>'ornament' by alternating<br>T and D chords).</td><td>Used in combination with OTHER tunings in different jaranas simultaneously. When combined with chinalteco menor, creates the effect of 'many jaranas' from just two instruments. Each tuning's roughness profile complements the other.</td><td>COMBINATION TUNING: Strongest when layered with a differently-tuned string. The complementary roughness profiles = two processing chains that create emergent texture when combined. Per-string: some strings in variación, others in chinalteco?</td></tr>
+<tr style="--row-accent:#FF7043"><td class="row-label">Chinalteco menor<br>(chinanteco menor)</td><td>Named after the<br>Chinantla region<br>(Oaxaca-Veracruz<br>border)</td><td>Specific pitches<br>not widely standardised.<br>Relative structure<br>is the defining feature.</td><td>5  1  3  5  4<br>(approximate —<br>variants exist)</td><td>P4 up – M3 up –<br>m3 up – M2 down</td><td>Produces minor-<br>coloured chords.<br>Used for menoreado<br>(mixed major/minor) sones.</td><td>Limited.<br>Primarily used with<br>its own exclusive<br>fingerings.</td><td>HIGH roughness.<br>Tonic and dominant chords<br>contain m2 and M2 clusters.<br>The 'hardest' sounding tuning.<br>Creates buzzing, rattling texture.</td><td>Combined with por variación, makes two jaranas sound like many. The roughness is valued, not avoided — described by soneros as making music 'spill in a very pretty way.' Named after the Chinantla region, suggesting geographic origin.</td><td>HIGH ROUGHNESS = most 'transformed' state. The guitar at its furthest from standard tuning. Cluster intervals (m2, M2) = spectral density, beating frequencies, buzz. Could be the endpoint of a transformation arc — guitar fully 'becoming' something else.</td></tr>
+<tr style="--row-accent:#FFCA28"><td class="row-label">Bandola<br>(media bandola)</td><td></td><td>Variable.<br>Interval structure<br>is the constant.</td><td>5  1  5  6  5<br>(three strings on<br>the 5th degree!)</td><td>P4 up – P5 up –<br>M2 up – M2 down</td><td>Major.<br>Drone-heavy due to<br>three strings on 5th.</td><td>Limited.</td><td>Moderate.<br>Three drone strings<br>create sustained<br>resonance on the 5th.</td><td>Drone-like quality from three strings on the same pitch class. Creates a sustained, shimmering backdrop. Less common than por mayor/menor but known among older soneros.</td><td>DRONE TUNING: Three strings on the 5th degree = sustained drone. Could create a resonant pedal point effect — three guitar strings locked to one pitch while others move. Sympathetic resonance simulation.</td></tr>
+<tr style="--row-accent:#80DEEA"><td class="row-label">Por cruzado</td><td></td><td>C  G  C  E  C<br>(in C major)<br>or with re-entrant:<br>C  G  C  E  C<br>(octave displaced)</td><td>5  2  5  7  5</td><td>P5 up – P4 up –<br>M3 up – m3 down<br>(three strings on 5th,<br>re-entrant possible)</td><td>Major.<br>One exclusive set<br>of fingerings.</td><td>None.<br>Exclusive fingerings.</td><td>Moderate to high.<br>Very drone-heavy.<br>Three 5th degree strings<br>+ leading tone (7th).</td><td>Another drone-heavy tuning. Three strings on the 5th degree plus the leading tone creates a very particular harmonic colour — always pulling toward resolution.</td><td>LEADING TONE + DRONE: The 7th degree string creates constant harmonic tension against the triple-5th drone. Could translate to a processing state with built-in tension — one string always pulling against the others.</td></tr>
+<tr style="--row-accent:#78909C"><td class="row-label">Variación obligado<br>(menor por variación)</td><td>Chromatic fingering<br>option of por menor,<br>not a separate tuning</td><td>Same strings as<br>por menor, different<br>fingerings only.</td><td>Same as por menor.<br>The subdominant (IV)<br>becomes the new<br>tonic (I).</td><td>Same as por menor.<br>Only fingering changes.</td><td>Major — but in the<br>key of the original<br>subdominant.<br>Effectively a modulation<br>without retuning.</td><td>N/A — this IS a<br>chromatic option<br>of por menor.</td><td>Different roughness<br>profile from por menor<br>tonos naturales — new<br>cluster positions.</td><td>Demonstrates the principle of getting multiple tonalities from one tuning. The subdominant 'takes over' as the new home key. Conceptually: a chord that was secondary becomes primary.</td><td>MODULATION WITHOUT PHYSICAL CHANGE: Same tuning, different harmonic meaning. Could translate to a processing state where the same parameters suddenly re-contextualise — what was background becomes foreground.</td></tr>
+<tr style="--row-accent:#999999"><td class="row-label">Sin nombre<br>('unnamed')</td><td>Known only from<br>José Bustamante's<br>practice<br>(San Andrés Tuxtla)</td><td>E  A  C#  F#  B<br>(in E major)<br>— derived from por mayor<br>by raising 1st string<br>a P5</td><td>5  1  3  6  2<br>(1st string is now<br>the 2nd degree)</td><td>P4 up – M3 up –<br>P4 up – P4 up<br>(no re-entrance)</td><td>Major.<br>No chromatic options.</td><td>None.</td><td>Distinct profile from<br>all other tunings.<br>2nd degree on 1st string<br>creates new cluster<br>positions.</td><td>A 'personal' tuning known to specific soneros. Demonstrates that the tuning system is open-ended — new tunings can emerge from individual practice. The fact that it has no name suggests it exists outside the standardised vocabulary.</td><td>UNNAMED / PERSONAL: A tuning with no name = a sound state that hasn't been categorised. Could be the 'emergent' endpoint — the guitar transformed into something that doesn't correspond to any existing instrument.</td></tr>
+<tr class="section-row"><td colspan="10">KEY CONCEPTS FOR COMPOSITION</td></tr>
+<tr style="--row-accent:#B0BEC5"><td class="row-label">Bordón</td><td>The 5th scale degree, present in ALL tunings. Functions as a constant drone reference that allows musicians to join collective performance ('agarrar el tono'). The bordón is both the pitch reference AND the social entry point.</td><td></td><td></td><td></td><td></td><td></td><td>Every tuning shares the 5th degree. This could be the ONE constant across all guitar transformations — one string always returns to the 5th, anchoring the system.</td><td></td><td></td></tr>
+<tr style="--row-accent:#B0BEC5"><td class="row-label">Tonos naturales<br>vs. tonos robados</td><td>'Natural tones' = the primary fingerings of a tuning (major mode). 'Stolen tones' (Sheehy, 1979) = secondary fingerings that access the relative minor WITHOUT retuning. The minor is 'stolen' from within the major.</td><td></td><td></td><td></td><td></td><td></td><td>The concept of 'stealing' a mode from within another mode is extraordinary. Processing idea: a transformation that reveals a hidden minor mode buried inside a major processing state.</td><td></td><td></td></tr>
+<tr style="--row-accent:#B0BEC5"><td class="row-label">Roughness<br>(aspereza)</td><td>The psychoacoustic quality of 'sensory dissonance' — m2 and M2 clusters between strings. Not 'wrong' but valued: higher roughness = 'harder' sound = more jaranas perceived. Sonero Isidro Nieves: 'a group of many jaranas will sound small if they all have the same tuning.'</td><td></td><td></td><td></td><td></td><td></td><td>Different tunings = different roughness profiles. This maps directly to spectral density in processing: more M2/m2 beating frequencies = denser, buzzier, more 'alive' sound. A transformation arc from smooth (por mayor) to rough (chinalteco menor).</td><td></td><td></td></tr>
+<tr style="--row-accent:#B0BEC5"><td class="row-label">Apoderarse de<br>la tarima</td><td>'Taking over the tarima' — changing tuning mid-performance to displace other musicians. Tuning as power: the ability to shift the harmonic ground under others. Also used to test a newcomer's abilities.</td><td></td><td></td><td></td><td></td><td></td><td>Tuning change as disruption and assertion. The keyboard could 'take over' the guitar's tuning — imposing new harmonic ground. Or the guitar's modulator strings could 'take over' the keyboard's sound.</td><td></td><td></td></tr>
+<tr style="--row-accent:#B0BEC5"><td class="row-label">Menoreado</td><td>Sones where a minor melody is accompanied by major chords — mixed modality. The clash between minor 3rd in melody and major 3rd in harmony creates specific roughness (3-♭3 simultaneous). Not error but expressive resource.</td><td></td><td></td><td></td><td></td><td></td><td>Mixed modality = the guitar's processing and its source material pulling in different modal directions simultaneously. Major and minor coexisting in the same sound.</td><td></td><td></td></tr>
+<tr style="--row-accent:#B0BEC5"><td class="row-label">Scordatura<br>types</td><td>Two types: (1) Transposition scordatura — all strings move by same interval, preserving internal relationships. (2) Cordes avallées — one or more strings change, creating a NEW tuning with different intervals. Can be done 'one string at a time' (desafinarse).</td><td></td><td></td><td></td><td></td><td></td><td>Maps to processing: (1) Global transposition = pitch-shift entire guitar equally. (2) Per-string retuning = change individual strings toward new targets. The 'one string at a time' approach = gradual transformation.</td><td></td><td></td></tr>
+<tr style="--row-accent:#B0BEC5"><td class="row-label">Dibujos</td><td>'Drawings' — melodic developments that emerge from strumming specific tunings. Some tunings 'lend themselves' to dibujos more than others. The tuning determines what melodies are latent in the strumming.</td><td></td><td></td><td></td><td></td><td></td><td>Each processing state (each 'tuning') makes certain sonic patterns more likely to emerge. The transformation doesn't just change timbre — it changes what musical gestures are possible.</td><td></td><td></td></tr>
+<tr style="--row-accent:#888"><td class="row-label">SOURCE: Argüello Hernández, Luis Miguel. "The voices of the jarana: Approach to jarana tunings in son jarocho." Thesis, London College of Music / University of West London, 2015. (93 pages) https://www.academia.edu/65910226/ — Also draws on Baqueiro Foster (1942, 1952), Raúl Hellmer manuscript (1952-1965), and Daniel Sheehy (1979). Field work with soneros from Tuxtlas region and Tesechoacán (Veracruz-Oaxaca border).</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div>
+</div>
+<div class="tab-content" id="tab-experiments">
+  <div style="padding:20px 24px 8px">
+    <p style="color:#666;font-size:12px">Log your sound experiments below. Template rows shown — replace with your own data.</p>
+  </div>
+  <div class="table-wrap"><table>
+<thead><tr><th>Date</th><th>Target Instrument</th><th>Guitar String(s)</th><th>Processing Chain</th><th>Parameter Values</th><th>Result / Sound Description</th><th>Keep? (Y/N)</th><th>File Reference</th><th>Notes</th></tr></thead>
+<tbody>
+<tr style="--row-accent:#888"><td class="row-label"></td><td>Guitarrón</td><td>String 6 (E)</td><td>Pitch shift -12st → sub-bass boost → slow attack</td><td></td><td></td><td></td><td></td><td>Testing octave-down transformation</td></tr>
+<tr style="--row-accent:#888"><td class="row-label"></td><td>Vihuela</td><td>Strings 4,3,2 (G,B,E)</td><td>Pitch shift +12st → transient sharpen → gate</td><td></td><td></td><td></td><td></td><td>Re-entrant upper strings test</td></tr>
+<tr style="--row-accent:#888"><td class="row-label"></td><td>Arpa Jarocha</td><td>All strings</td><td>Arpeggiator → diatonic quantise → shimmer reverb</td><td></td><td></td><td></td><td></td><td>Cascading arpeggio effect</td></tr>
+</tbody></table></div>
+</div>
+
+<script>
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+</script>
+<script type="text/babel">
+const { useState } = React;
+
+const INSTRUMENTS = [
+  {
+    name: "Classical Guitar",
+    short: "Guitar",
+    color: "#888888",
+    tradition: "Reference",
+    variantNote: "6 single nylon strings. A=440Hz (concert pitch, fixed). Standard tuning, no common variants. This is the source instrument on stage.",
+    strings: [
+      { note: "E2", midi: 40, label: "⑥" },
+      { note: "A2", midi: 45, label: "⑤" },
+      { note: "D3", midi: 50, label: "④" },
+      { note: "G3", midi: 55, label: "③" },
+      { note: "B3", midi: 59, label: "②" },
+      { note: "E4", midi: 64, label: "①" },
+    ],
+  },
+  {
+    name: "Flamenco Guitar",
+    short: "Flamenco",
+    color: "#D4A574",
+    tradition: "Spanish",
+    variantNote: "A=440Hz (fixed). Same tuning as classical. Scordatura common for specific palos (e.g. drop 6th to D for rondeña). Lower action, cypress body, tap plate (golpeador).",
+    strings: [
+      { note: "E2", midi: 40, label: "⑥" },
+      { note: "A2", midi: 45, label: "⑤" },
+      { note: "D3", midi: 50, label: "④" },
+      { note: "G3", midi: 55, label: "③" },
+      { note: "B3", midi: 59, label: "②" },
+      { note: "E4", midi: 64, label: "①" },
+    ],
+  },
+  {
+    name: "Guitarrón",
+    short: "Guitarrón",
+    color: "#4A90D9",
+    tradition: "Mariachi",
+    variantNote: "6 single strings, fretless. A=440Hz in modern mariachi (must match trumpets/violins), but historically more fluid before radio/film professionalization (1930s). Non-sequential pitch order enables octave doubling. Carrillo added frets for microtonal music (eighths of a tone).",
+    strings: [
+      { note: "A1", midi: 33, label: "⑥" },
+      { note: "D2", midi: 38, label: "⑤" },
+      { note: "G2", midi: 43, label: "④" },
+      { note: "C3", midi: 48, label: "③" },
+      { note: "E3", midi: 52, label: "②" },
+      { note: "A2", midi: 45, label: "①", reentrant: true },
+    ],
+  },
+  {
+    name: "Vihuela Mexicana",
+    short: "Vihuela",
+    color: "#26C6DA",
+    tradition: "Mariachi",
+    variantNote: "5 single nylon strings. A=440Hz in modern mariachi (matches ensemble). Re-entrant: A, D, G are an octave higher than on guitar. Exclusively strummed, never fingerpicked melodically.",
+    strings: [
+      { note: "A3", midi: 57, label: "⑤", reentrant: true },
+      { note: "D4", midi: 62, label: "④", reentrant: true },
+      { note: "G4", midi: 67, label: "③", reentrant: true },
+      { note: "B3", midi: 59, label: "②" },
+      { note: "E4", midi: 64, label: "①" },
+    ],
+  },
+  {
+    name: "Bajo Sexto",
+    short: "Bajo Sexto",
+    color: "#D4A04A",
+    tradition: "Norteño",
+    variantNote: "12 strings in 6 double courses. A=440Hz (must match accordion, a fixed-pitch instrument). Also exists as bajo quinto (10 strings, drops lowest E course). Many players today remove lowest 2 courses.",
+    strings: [
+      { note: "E1", midi: 28, label: "⑥", double: "octave", doubleMidi: 40, doubleNote: "E2" },
+      { note: "A1", midi: 33, label: "⑤", double: "octave", doubleMidi: 45, doubleNote: "A2" },
+      { note: "D2", midi: 38, label: "④", double: "octave", doubleMidi: 50, doubleNote: "D3" },
+      { note: "G2", midi: 43, label: "③", double: "unison" },
+      { note: "C3", midi: 48, label: "②", double: "unison" },
+      { note: "F3", midi: 53, label: "①", double: "unison" },
+    ],
+  },
+  {
+    name: "Jarana — por mayor",
+    short: "Jarana\npor mayor",
+    color: "#4CAF50",
+    tradition: "Son Jarocho",
+    variantNote: "VARIABLE PITCH — no fixed Hz standard. Modern practice uses G=196Hz (≈A=440) but afinaciones antiguas accept any bordón pitch. Término (right string tension) matters more than exact frequency. Measured example: Nacho Bustamante tunes to A=448Hz. Shown: 8 strings / 5 courses. Variants: 4 double courses, 10-string, 9-string tresera, 6-string simplified.",
+    strings: [
+      { note: "G3", midi: 55, label: "⑤" },
+      { note: "C4", midi: 60, label: "④", double: "unison" },
+      { note: "E4", midi: 64, label: "③", double: "octave", doubleMidi: 52, doubleNote: "E3" },
+      { note: "A3", midi: 57, label: "②", double: "unison" },
+      { note: "G3", midi: 55, label: "①", reentrant: true },
+    ],
+  },
+  {
+    name: "Jarana — por menor",
+    short: "Jarana\npor menor",
+    color: "#42A5F5",
+    tradition: "Son Jarocho",
+    variantNote: "VARIABLE PITCH — whoever starts playing sets the reference; others 'agarran el tono' (grasp the key) and adapt. This tuning allows 3 tonalities without retuning: tonos naturales (major), tonos robados (relative minor), variación obligado (IV becomes I). Variación obligado uses the same strings — only fingerings change.",
+    strings: [
+      { note: "G3", midi: 55, label: "⑤" },
+      { note: "C4", midi: 60, label: "④", double: "unison" },
+      { note: "E4", midi: 64, label: "③", double: "octave", doubleMidi: 52, doubleNote: "E3" },
+      { note: "A3", midi: 57, label: "②", double: "unison" },
+      { note: "F3", midi: 53, label: "①", reentrant: true },
+    ],
+  },
+  {
+    name: "Jarana — por variación",
+    short: "Jarana\nvariación",
+    color: "#AB47BC",
+    tradition: "Son Jarocho",
+    variantNote: "VARIABLE PITCH — soneros say 'their tuning is higher' or 'por mayor in a low tone' to describe different bordón pitches. Exclusive fingerings — no chromatic options. Best used in combination with a differently-tuned jarana (e.g. chinalteco menor).",
+    strings: [
+      { note: "A3", midi: 57, label: "⑤" },
+      { note: "D4", midi: 62, label: "④", double: "unison" },
+      { note: "G4", midi: 67, label: "③", double: "octave", doubleMidi: 55, doubleNote: "G3" },
+      { note: "B3", midi: 59, label: "②", double: "unison" },
+      { note: "G3", midi: 55, label: "①", reentrant: true },
+    ],
+  },
+  {
+    name: "Jarana — chinalteco menor",
+    short: "Jarana\nchinalteco",
+    color: "#FF7043",
+    tradition: "Son Jarocho",
+    variantNote: "VARIABLE PITCH — the bordón (5th degree) is the constant reference across all tunings, not a fixed Hz value. Highest roughness profile — m2/M2 clusters in tonic and dominant chords. Named after the Chinantla region (Oaxaca-Veracruz border). Exact pitches not fully standardised.",
+    strings: [
+      { note: "G3", midi: 55, label: "⑤" },
+      { note: "C4", midi: 60, label: "④", double: "unison" },
+      { note: "E4", midi: 64, label: "③", double: "octave", doubleMidi: 52, doubleNote: "E3" },
+      { note: "G4", midi: 67, label: "②", double: "unison" },
+      { note: "F3", midi: 53, label: "①", reentrant: true },
+    ],
+  },
+  {
+    name: "Jarana — bandola",
+    short: "Jarana\nbandola",
+    color: "#FFCA28",
+    tradition: "Son Jarocho",
+    variantNote: "VARIABLE PITCH. Relative: 5-1-5-6-5. Three strings on the 5th degree = drone-heavy, shimmering quality. Sustained resonance on the bordón. Less common than por mayor/menor but known among older soneros.",
+    strings: [
+      { note: "G3", midi: 55, label: "⑤" },
+      { note: "C4", midi: 60, label: "④", double: "unison" },
+      { note: "G4", midi: 67, label: "③", double: "octave", doubleMidi: 55, doubleNote: "G3" },
+      { note: "A3", midi: 57, label: "②", double: "unison" },
+      { note: "G3", midi: 55, label: "①", reentrant: true },
+    ],
+  },
+  {
+    name: "Jarana — por cruzado",
+    short: "Jarana\ncruzado",
+    color: "#80DEEA",
+    tradition: "Son Jarocho",
+    variantNote: "VARIABLE PITCH. Relative: 5-2-5-7-5. Three strings on 5th plus the leading tone (7th) = constant harmonic tension pulling toward resolution. Drone + tension combination.",
+    strings: [
+      { note: "G3", midi: 55, label: "⑤" },
+      { note: "D4", midi: 62, label: "④", double: "unison" },
+      { note: "G4", midi: 67, label: "③", double: "octave", doubleMidi: 55, doubleNote: "G3" },
+      { note: "B3", midi: 59, label: "②", double: "unison" },
+      { note: "G3", midi: 55, label: "①", reentrant: true },
+    ],
+  },
+  {
+    name: "Jarana — sin nombre",
+    short: "Jarana\nsin nombre",
+    color: "#999999",
+    tradition: "Son Jarocho",
+    variantNote: "VARIABLE PITCH. Relative: 5-1-3-6-2. A 'personal' tuning known to specific soneros (José Bustamante, San Andrés Tuxtla). Derived from por mayor by raising ① a P5. No name = exists outside standardised vocabulary. Demonstrates the tuning system is open-ended.",
+    strings: [
+      { note: "E3", midi: 52, label: "⑤" },
+      { note: "A3", midi: 57, label: "④", double: "unison" },
+      { note: "C#4", midi: 61, label: "③", double: "octave", doubleMidi: 49, doubleNote: "C#3" },
+      { note: "F#3", midi: 54, label: "②", double: "unison" },
+      { note: "B3", midi: 59, label: "①" },
+    ],
+  },
+  {
+    name: "Requinto Jarocho",
+    short: "Requinto",
+    color: "#2E7D32",
+    tradition: "Son Jarocho",
+    variantNote: "VARIABLE PITCH — follows the violin or guitarra de son, which sets the pitch and key for the ensemble. Shown: 4 single strings in C tuning (C-D-G-C). Also 5 strings (E-A-D-G-C). Other tunings: G-A-D-G, A-D-G-C. Played with cow-horn pick (espiga).",
+    strings: [
+      { note: "C2", midi: 36, label: "④" },
+      { note: "D2", midi: 38, label: "③" },
+      { note: "G2", midi: 43, label: "②" },
+      { note: "C3", midi: 48, label: "①" },
+    ],
+  },
+  {
+    name: "Huapanguera",
+    short: "Huapanguera",
+    color: "#CE93D8",
+    tradition: "Son Huasteco",
+    variantNote: "VARIABLE PITCH — in son huasteco, the violin sets the pitch and key; huapanguera follows. No fixed Hz standard. Shown: 8 strings / 5 courses (doubles on ⑤④③, singles on ②①). Also commonly strung with just 5 single strings. Always 5 courses.",
+    strings: [
+      { note: "G2", midi: 43, label: "⑤", double: "unison" },
+      { note: "D3", midi: 50, label: "④", double: "unison" },
+      { note: "G3", midi: 55, label: "③", double: "unison" },
+      { note: "B3", midi: 59, label: "②" },
+      { note: "E4", midi: 64, label: "①" },
+    ],
+  },
+  {
+    name: "Leona",
+    short: "Leona",
+    color: "#388E3C",
+    tradition: "Son Jarocho",
+    variantNote: "VARIABLE PITCH — follows ensemble pitch, tuned to complement jarana and requinto. 4 strings, sometimes 5. Tuning NOT standardised — varies by luthier and region. Pitches shown are approximate. The león/vozarrona is an even larger, lower variant.",
+    strings: [
+      { note: "C2", midi: 36, label: "④" },
+      { note: "G2", midi: 43, label: "③" },
+      { note: "C3", midi: 48, label: "②" },
+      { note: "E3", midi: 52, label: "①" },
+    ],
+  },
+  {
+    name: "Arpa Jarocha",
+    short: "Arpa\nJarocha",
+    color: "#FFB300",
+    tradition: "Son Jarocho",
+    variantNote: "VARIABLE PITCH — overall pitch level is flexible like other son jarocho instruments. 32–36 single nylon strings. Diatonic only (no pedals, no chromatic notes). Shown in G major — must retune individual strings to change key. Range spans ~5 octaves. Played standing.",
+    isHarp: true,
+    harpKey: "G major",
+    // Diatonic G major notes within visible range (and slightly beyond)
+    // G A B C D E F# repeating across octaves
+    strings: [
+      { note: "D1", midi: 26 }, { note: "E1", midi: 28 },
+      { note: "F#1", midi: 30 }, { note: "G1", midi: 31 },
+      { note: "A1", midi: 33 }, { note: "B1", midi: 35 },
+      { note: "C2", midi: 36 }, { note: "D2", midi: 38 },
+      { note: "E2", midi: 40 }, { note: "F#2", midi: 42 },
+      { note: "G2", midi: 43 }, { note: "A2", midi: 45 },
+      { note: "B2", midi: 47 }, { note: "C3", midi: 48 },
+      { note: "D3", midi: 50 }, { note: "E3", midi: 52 },
+      { note: "F#3", midi: 54 }, { note: "G3", midi: 55 },
+      { note: "A3", midi: 57 }, { note: "B3", midi: 59 },
+      { note: "C4", midi: 60 }, { note: "D4", midi: 62 },
+      { note: "E4", midi: 64 }, { note: "F#4", midi: 66 },
+      { note: "G4", midi: 67 }, { note: "A4", midi: 69 },
+    ],
+  },
+];
+
+const NOTE_NAMES = [
+  "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
+];
+
+function midiToNote(midi) {
+  const octave = Math.floor(midi / 12) - 1;
+  const note = NOTE_NAMES[midi % 12];
+  return `${note}${octave}`;
+}
+
+const MIDI_MIN = 26;
+const MIDI_MAX = 69;
+
+const PIANO_NOTES = [];
+for (let m = MIDI_MAX; m >= MIDI_MIN; m--) {
+  PIANO_NOTES.push({
+    midi: m,
+    name: midiToNote(m),
+    isBlack: [1, 3, 6, 8, 10].includes(m % 12),
+    isC: m % 12 === 0,
+    isE: m % 12 === 4,
+  });
+}
+
+function TuningDiagram() {
+  const [selected, setSelected] = useState(
+    INSTRUMENTS.map((_, i) => [0, 2, 3, 5, 6, 8, 15].includes(i))
+  );
+  const [hoveredInst, setHoveredInst] = useState(null);
+  const [lockedInst, setLockedInst] = useState(null);
+
+  const activeInst = lockedInst || hoveredInst;
+
+  const visibleInstruments = INSTRUMENTS.filter((_, i) => selected[i]);
+
+  const toggleInstrument = (idx) => {
+    setSelected((prev) => {
+      const next = [...prev];
+      next[idx] = !next[idx];
+      return next;
+    });
+  };
+
+  const chartLeft = 70;
+  const chartRight = 30;
+  const chartTop = 20;
+  const chartBottom = 60;
+  const totalHeight = (MIDI_MAX - MIDI_MIN + 1) * 14;
+  const svgHeight = totalHeight + chartTop + chartBottom;
+
+  const minSpacing = 85;
+  const availableWidth = typeof window !== 'undefined' ? window.innerWidth - chartLeft - chartRight - 48 : 900;
+  const instSpacing = visibleInstruments.length > 0
+    ? Math.max(minSpacing, availableWidth / visibleInstruments.length)
+    : 150;
+  const svgWidth = chartLeft + visibleInstruments.length * instSpacing + chartRight;
+
+  const yForMidi = (midi) => {
+    return chartTop + (MIDI_MAX - midi) * 14;
+  };
+
+  const traditions = [...new Set(INSTRUMENTS.map((i) => i.tradition))];
+  const traditionColors = {
+    Reference: "#888",
+    Spanish: "#D4A574",
+    Mariachi: "#4A90D9",
+    Norteño: "#D4A04A",
+    "Son Jarocho": "#4CAF50",
+    "Son Huasteco": "#CE93D8",
+  };
+
+  return (
+    <div style={{ background: "#1a1a1a", minHeight: "100vh", color: "#e0e0e0", fontFamily: "Arial, sans-serif" }}>
+      <div style={{ padding: "20px 24px 12px" }}>
+        <h1 style={{ fontSize: 20, margin: 0, fontWeight: 600, color: "#fff", letterSpacing: "0.02em" }}>
+          Tuning Map
+        </h1>
+        <p style={{ fontSize: 12, color: "#999", margin: "6px 0 0", lineHeight: 1.4 }}>
+          Each dot = one string, plotted by pitch height. Lines connect strings in physical order (lowest string number → highest).
+          <br />
+          Dashed lines = re-entrant drops. Double courses show as two parallel paths. Hover any instrument for details.
+        </p>
+      </div>
+
+      <div style={{ padding: "0 24px 12px", display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {INSTRUMENTS.map((inst, idx) => (
+          <button
+            key={idx}
+            onClick={() => toggleInstrument(idx)}
+            style={{
+              background: selected[idx] ? inst.color + "33" : "#2a2a2a",
+              border: `1.5px solid ${selected[idx] ? inst.color : "#444"}`,
+              borderRadius: 4,
+              padding: "4px 10px",
+              color: selected[idx] ? inst.color : "#666",
+              fontSize: 11,
+              cursor: "pointer",
+              fontWeight: selected[idx] ? 600 : 400,
+              transition: "all 0.15s",
+            }}
+          >
+            {inst.name}
+          </button>
+        ))}
+      </div>
+
+      {/* Variant note tooltip — fixed height container so it never shifts layout */}
+      <div style={{ margin: "0 24px", height: 52, position: "relative" }}>
+        {activeInst !== null && (() => {
+          const inst = INSTRUMENTS.find((i) => i.name === activeInst);
+          if (!inst || !inst.variantNote) return null;
+          return (
+            <div style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              padding: "8px 12px",
+              background: inst.color + "18",
+              border: `1px solid ${inst.color}44`,
+              borderRadius: 6,
+              fontSize: 11,
+              lineHeight: 1.5,
+              color: "#ccc",
+              pointerEvents: "none",
+            }}>
+              <span style={{ color: inst.color, fontWeight: 700 }}>{inst.name}:</span>{" "}
+              {inst.variantNote}
+            </div>
+          );
+        })()}
+      </div>
+
+      <div style={{ overflowX: "auto", padding: "0 12px 24px" }}>
+        <svg
+          width={Math.max(svgWidth, 400)}
+          height={svgHeight}
+          style={{ display: "block" }}
+          onClick={() => setLockedInst(null)}
+        >
+          {PIANO_NOTES.map((note) => {
+            const y = yForMidi(note.midi);
+            const isOctaveLine = note.isC;
+            const isNatural = !note.isBlack;
+            return (
+              <g key={note.midi}>
+                {isNatural && (
+                  <line
+                    x1={chartLeft - 4}
+                    y1={y}
+                    x2={chartLeft + visibleInstruments.length * instSpacing}
+                    y2={y}
+                    stroke={isOctaveLine ? "#555" : "#383838"}
+                    strokeWidth={isOctaveLine ? 1.5 : 0.75}
+                  />
+                )}
+                {isNatural && (
+                  <text
+                    x={chartLeft - 8}
+                    y={y + 4}
+                    textAnchor="end"
+                    fontSize={10}
+                    fill={isOctaveLine ? "#aaa" : "#666"}
+                    fontWeight={isOctaveLine ? 700 : 400}
+                  >
+                    {note.name}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+
+          {/* Guitar reference band */}
+          {visibleInstruments.some((i) => i.name === "Classical Guitar") && (
+            <rect
+              x={chartLeft - 4}
+              y={yForMidi(64)}
+              width={visibleInstruments.length * instSpacing + 4}
+              height={yForMidi(40) - yForMidi(64)}
+              fill="rgba(255,255,255,0.03)"
+              rx={2}
+            />
+          )}
+
+          {/* Bottom edge line */}
+          <line
+            x1={chartLeft - 4}
+            y1={yForMidi(MIDI_MIN)}
+            x2={chartLeft + visibleInstruments.length * instSpacing}
+            y2={yForMidi(MIDI_MIN)}
+            stroke="#555"
+            strokeWidth={0.75}
+          />
+
+          {visibleInstruments.map((inst, instIdx) => {
+            const cx = chartLeft + instIdx * instSpacing + instSpacing / 2;
+            const isHovered = activeInst === inst.name;
+            const opacity = activeInst === null || isHovered ? 1 : 0.2;
+
+            // HARP: render as vertical band with diatonic tick marks
+            if (inst.isHarp) {
+              const harpStrings = inst.strings.filter(
+                (s) => s.midi >= MIDI_MIN && s.midi <= MIDI_MAX
+              );
+              const bandWidth = Math.min(instSpacing * 0.4, 40);
+              const topMidi = Math.max(...harpStrings.map((s) => s.midi));
+              const botMidi = Math.min(...harpStrings.map((s) => s.midi));
+              return (
+                <g
+                  key={inst.name}
+                  onMouseEnter={() => setHoveredInst(inst.name)}
+                  onMouseLeave={() => setHoveredInst(null)}
+                  onClick={(e) => { e.stopPropagation(); setLockedInst(lockedInst === inst.name ? null : inst.name); }}
+                  style={{ transition: "opacity 0.2s", opacity, cursor: "pointer" }}
+                >
+                  {/* Instrument label */}
+                  <text
+                    x={cx}
+                    y={totalHeight + chartTop + 14}
+                    textAnchor="middle"
+                    fontSize={9}
+                    fill={inst.color}
+                    fontWeight={600}
+                  >
+                    {inst.short.split("\n").map((line, li) => (
+                      <tspan key={li} x={cx} dy={li === 0 ? 0 : 11}>
+                        {line}
+                      </tspan>
+                    ))}
+                  </text>
+
+                  {/* Vertical band */}
+                  <rect
+                    x={cx - bandWidth / 2}
+                    y={yForMidi(topMidi) - 4}
+                    width={bandWidth}
+                    height={yForMidi(botMidi) - yForMidi(topMidi) + 8}
+                    fill={inst.color}
+                    opacity={0.08}
+                    rx={3}
+                  />
+
+                  {/* Diatonic string marks */}
+                  {harpStrings.map((s, si) => {
+                    const y = yForMidi(s.midi);
+                    const isG = s.note.startsWith("G");
+                    const isC = s.note.startsWith("C");
+                    const tickW = isG || isC ? bandWidth * 0.8 : bandWidth * 0.5;
+                    return (
+                      <g key={si}>
+                        <line
+                          x1={cx - tickW / 2}
+                          y1={y}
+                          x2={cx + tickW / 2}
+                          y2={y}
+                          stroke={inst.color}
+                          strokeWidth={isG ? 2.5 : isC ? 2 : 1}
+                          opacity={isG ? 1 : isC ? 0.8 : 0.45}
+                          strokeLinecap="round"
+                        />
+                        {isHovered && (isG || isC) && (
+                          <text
+                            x={cx + tickW / 2 + 4}
+                            y={y + 3}
+                            fontSize={8}
+                            fill={inst.color}
+                            fontWeight={500}
+                          >
+                            {s.note}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
+
+                  {/* "DIATONIC" label */}
+                  {isHovered && (
+                    <text
+                      x={cx}
+                      y={yForMidi(topMidi) - 12}
+                      textAnchor="middle"
+                      fontSize={8}
+                      fill={inst.color}
+                      fontWeight={600}
+                      letterSpacing="0.08em"
+                    >
+                      DIATONIC ({inst.harpKey})
+                    </text>
+                  )}
+
+                  {/* Arrows indicating range extends beyond view */}
+                  <text
+                    x={cx}
+                    y={yForMidi(topMidi) - 12}
+                    textAnchor="middle"
+                    fontSize={10}
+                    fill={inst.color}
+                    opacity={isHovered ? 0 : 0.5}
+                  >
+                    ▲
+                  </text>
+                </g>
+              );
+            }
+
+            // NORMAL INSTRUMENTS: dots + lines
+            const points = inst.strings.map((s, si) => {
+              const stringSpread = Math.min(instSpacing * 0.75, 110);
+              const numStrings = inst.strings.length;
+              const x = cx - stringSpread / 2 + (si / (numStrings - 1)) * stringSpread;
+              const y = yForMidi(s.midi);
+              return { x, y, ...s, idx: si };
+            });
+
+            const R = isHovered ? 8 : 6;
+            const unisonXGap = 7; // horizontal offset for side-by-side unison pair
+            const hasAnyDouble = inst.strings.some((s) => s.double);
+
+            // Find which courses are doubled
+            const firstDouble = inst.strings.findIndex((s) => s.double);
+            const lastDouble = inst.strings.length - 1 - [...inst.strings].reverse().findIndex((s) => s.double);
+
+            // Primary path y-positions (always at the main pitch)
+            const pathA = points.map((p) => ({ ...p, py: p.y }));
+
+            // Secondary path y-positions (only exists at doubled courses)
+            const pathB = points.map((p, i) => {
+              if (inst.strings[i].double === "octave") return { ...p, py: yForMidi(p.doubleMidi), note2: p.doubleNote };
+              if (inst.strings[i].double === "unison") return { ...p, py: p.y, note2: p.note };
+              return null;
+            });
+
+            return (
+              <g
+                key={inst.name}
+                onMouseEnter={() => setHoveredInst(inst.name)}
+                onMouseLeave={() => setHoveredInst(null)}
+                onClick={(e) => { e.stopPropagation(); setLockedInst(lockedInst === inst.name ? null : inst.name); }}
+                style={{ transition: "opacity 0.2s", opacity, cursor: "pointer" }}
+              >
+                {/* Instrument label */}
+                <text
+                  x={cx}
+                  y={totalHeight + chartTop + 14}
+                  textAnchor="middle"
+                  fontSize={9}
+                  fill={inst.color}
+                  fontWeight={600}
+                >
+                  {inst.short.split("\n").map((line, li) => (
+                    <tspan key={li} x={cx} dy={li === 0 ? 0 : 11}>
+                      {line}
+                    </tspan>
+                  ))}
+                </text>
+
+                {/* One vertical line per course (string position) */}
+                {points.map((p, pi) => (
+                  <line key={"vs" + pi}
+                    x1={p.x} y1={chartTop}
+                    x2={p.x} y2={totalHeight + chartTop}
+                    stroke={inst.color} strokeWidth={1} opacity={0.15}
+                  />
+                ))}
+
+                {/* Primary path lines */}
+                {pathA.map((p, pi) => {
+                  if (pi === 0) return null;
+                  const prev = pathA[pi - 1];
+                  const isReentrant = p.midi < prev.midi;
+                  const x1off = inst.strings[pi - 1].double === "unison" ? -unisonXGap : 0;
+                  const x2off = inst.strings[pi].double === "unison" ? -unisonXGap : 0;
+                  return (
+                    <line key={"a" + pi}
+                      x1={prev.x + x1off} y1={prev.py} x2={p.x + x2off} y2={p.py}
+                      stroke={inst.color} strokeWidth={1.5}
+                      strokeDasharray={isReentrant ? "4,3" : "none"}
+                      opacity={isReentrant ? 0.45 : 0.55}
+                    />
+                  );
+                })}
+
+                {/* Secondary path lines — only between consecutive doubled courses */}
+                {hasAnyDouble && pathB.map((p, pi) => {
+                  if (!p || pi === 0) return null;
+                  const prev = pathB[pi - 1];
+                  if (!prev) return null;
+                  const prevMidi = prev.double === "octave" ? prev.doubleMidi : prev.midi;
+                  const curMidi = p.double === "octave" ? p.doubleMidi : p.midi;
+                  const isReentrant = curMidi < prevMidi;
+                  const x1off = inst.strings[pi - 1].double === "unison" ? unisonXGap : 0;
+                  const x2off = inst.strings[pi].double === "unison" ? unisonXGap : 0;
+                  return (
+                    <line key={"b" + pi}
+                      x1={prev.x + x1off} y1={prev.py} x2={p.x + x2off} y2={p.py}
+                      stroke={inst.color} strokeWidth={1.5}
+                      strokeDasharray={isReentrant ? "4,3" : "none"}
+                      opacity={isReentrant ? 0.45 : 0.55}
+                    />
+                  );
+                })}
+
+                {/* Primary dots (all courses) */}
+                {pathA.map((p, pi) => {
+                  const xOff = inst.strings[pi].double === "unison" ? -unisonXGap : 0;
+                  return (
+                    <g key={"da" + pi}>
+                      <circle cx={p.x + xOff} cy={p.py} r={R}
+                        fill={inst.color} stroke="#1a1a1a" strokeWidth={1.5} />
+                      <text x={p.x + xOff} y={p.py + 2.5} textAnchor="middle"
+                        fontSize={isHovered ? 7 : 6} fill="#fff" fontWeight={700}
+                        style={{ pointerEvents: "none" }}>{p.label}</text>
+                      {isHovered && (
+                        <text x={p.x + xOff} y={p.py - 12} textAnchor="middle"
+                          fontSize={9} fill="#fff" fontWeight={600}>{p.note}</text>
+                      )}
+                    </g>
+                  );
+                })}
+
+                {/* Secondary dots (only on doubled courses) */}
+                {hasAnyDouble && pathB.map((p, pi) => {
+                  if (!p) return null;
+                  const xOff = inst.strings[pi].double === "unison" ? unisonXGap : 0;
+                  return (
+                    <g key={"db" + pi}>
+                      <circle cx={p.x + xOff} cy={p.py} r={R}
+                        fill={inst.color} stroke="#1a1a1a" strokeWidth={1.5} />
+                      <text x={p.x + xOff} y={p.py + 2.5} textAnchor="middle"
+                        fontSize={isHovered ? 7 : 6} fill="#fff" fontWeight={700}
+                        style={{ pointerEvents: "none" }}>{p.label}</text>
+                      {isHovered && p.note2 && inst.strings[pi].double === "octave" && (
+                        <text x={p.x + xOff} y={p.py + R + 12} textAnchor="middle"
+                          fontSize={9} fill="#fff" fontWeight={600}>{p.note2}</text>
+                      )}
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      <div style={{ padding: "0 24px 24px" }}>
+        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 11, color: "#999" }}>
+          {traditions.map((t) => (
+            <span key={t} style={{ display: "flex", alignItems: "center", gap: 5 }}>
+              <span
+                style={{
+                  width: 10,
+                  height: 10,
+                  borderRadius: "50%",
+                  background: traditionColors[t],
+                  display: "inline-block",
+                }}
+              />
+              {t}
+            </span>
+          ))}
+          <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
+            <svg width={20} height={6} style={{ display: "inline-block" }}>
+              <line x1={0} y1={3} x2={20} y2={3} stroke="#999" strokeWidth={1.5} strokeDasharray="4,3" opacity={0.6} />
+            </svg>
+            Re-entrant drop
+          </span>
+          <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
+            <span
+              style={{
+                width: 14,
+                height: 14,
+                background: "rgba(255,179,0,0.15)",
+                border: "1px solid rgba(255,179,0,0.4)",
+                borderRadius: 2,
+                display: "inline-block",
+                position: "relative",
+              }}
+            >
+              <span style={{ position: "absolute", top: 3, left: 2, right: 2, borderTop: "1.5px solid #FFB300" }} />
+              <span style={{ position: "absolute", top: 7, left: 4, right: 4, borderTop: "1px solid rgba(255,179,0,0.5)" }} />
+              <span style={{ position: "absolute", top: 10, left: 4, right: 4, borderTop: "1px solid rgba(255,179,0,0.5)" }} />
+            </span>
+            Diatonic range (harp)
+          </span>
+          <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
+            <svg width={48} height={16} style={{ display: "inline-block" }}>
+              <line x1={6} y1={6} x2={42} y2={6} stroke="#999" strokeWidth={1.5} opacity={0.55} />
+              <line x1={10} y1={10} x2={38} y2={10} stroke="#999" strokeWidth={1.5} opacity={0.55} />
+              <circle cx={6} cy={6} r={4} fill="#999" stroke="#1a1a1a" strokeWidth={1} />
+              <circle cx={10} cy={10} r={4} fill="#999" stroke="#1a1a1a" strokeWidth={1} />
+              <circle cx={42} cy={6} r={4} fill="#999" stroke="#1a1a1a" strokeWidth={1} />
+              <circle cx={38} cy={10} r={4} fill="#999" stroke="#1a1a1a" strokeWidth={1} />
+            </svg>
+            Unison ×2 (side by side)
+          </span>
+          <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
+            <svg width={40} height={24} style={{ display: "inline-block" }}>
+              <line x1={4} y1={6} x2={36} y2={6} stroke="#999" strokeWidth={1.5} opacity={0.55} />
+              <line x1={4} y1={18} x2={36} y2={18} stroke="#999" strokeWidth={1.5} opacity={0.55} />
+              <circle cx={4} cy={6} r={4} fill="#999" stroke="#1a1a1a" strokeWidth={1} />
+              <circle cx={4} cy={18} r={4} fill="#999" stroke="#1a1a1a" strokeWidth={1} />
+              <circle cx={36} cy={6} r={4} fill="#999" stroke="#1a1a1a" strokeWidth={1} />
+              <circle cx={36} cy={18} r={4} fill="#999" stroke="#1a1a1a" strokeWidth={1} />
+            </svg>
+            Octave double (2 paths, octave apart)
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.render(React.createElement(TuningDiagram), document.getElementById('tuning-map-root'));
+</script>
+</body>
+</html>
