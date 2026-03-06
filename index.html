@@ -467,7 +467,7 @@ for (let m = MIDI_MAX; m >= MIDI_MIN; m--) {
 
 function TuningDiagram() {
   const [selected, setSelected] = useState(
-    INSTRUMENTS.map((_, i) => [0, 2, 3, 5, 6, 8, 15].includes(i))
+    INSTRUMENTS.map((_, i) => [0, 2, 5, 6, 8, 9, 10].includes(i))
   );
   const [hoveredInst, setHoveredInst] = useState(null);
   const [lockedInst, setLockedInst] = useState(null);
